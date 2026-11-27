@@ -17,6 +17,19 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    default_search_horizon_days: int = 14
+    max_search_horizon_days: int = 60
+    search_expand_step_days: int = 7
+
+    admin_username: str = "admin"
+    admin_password: str = "admin"
+    admin_secret_key: str = "dev-secret-change-me"
+
+    db_pool_size: int = 5
+    db_max_overflow: int = 10
+    db_pool_timeout: int = 30
+    db_pool_recycle: int = 1800
+
     @property
     def database_url(self) -> str:
         return (
