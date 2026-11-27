@@ -1,7 +1,7 @@
 import datetime as dt
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, Date, ForeignKey, Time
+from sqlalchemy import Boolean, Date, ForeignKey, Index, Time
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -14,6 +14,7 @@ class ScheduleException(Base):
     """One-off override for a specific date: a day off, or custom hours."""
 
     __tablename__ = "schedule_exceptions"
+    __table_args__ = (Index("ix_schedule_exceptions_master_date", "master_id", "date"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     master_id: Mapped[int] = mapped_column(ForeignKey("masters.id"), nullable=False)
