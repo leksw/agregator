@@ -37,8 +37,6 @@
   --color-accent-hover: hsl(160, 84%, 25%);
   --color-accent-contrast: #ffffff;
   --color-danger: #c0392b;
-
-  --section-gap: 160px;
 }
 
 @media (prefers-color-scheme: dark) {
