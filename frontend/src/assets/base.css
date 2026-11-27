@@ -33,6 +33,11 @@
   --color-heading: var(--vt-c-text-light-1);
   --color-text: var(--vt-c-text-light-1);
 
+  --color-accent: hsl(160, 84%, 30%);
+  --color-accent-hover: hsl(160, 84%, 25%);
+  --color-accent-contrast: #ffffff;
+  --color-danger: #c0392b;
+
   --section-gap: 160px;
 }
 
@@ -47,6 +52,10 @@
 
     --color-heading: var(--vt-c-text-dark-1);
     --color-text: var(--vt-c-text-dark-2);
+
+    --color-accent: hsl(160, 70%, 45%);
+    --color-accent-hover: hsl(160, 70%, 52%);
+    --color-accent-contrast: #0b0b0b;
   }
 }
 
@@ -56,6 +65,14 @@
   box-sizing: border-box;
   margin: 0;
   font-weight: normal;
+}
+
+input,
+select,
+button,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
 body {
