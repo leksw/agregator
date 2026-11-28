@@ -8,6 +8,7 @@ import {
   type RecommendResponse,
   type ServiceListItem,
 } from '@/api/client'
+import { toLocalISODate } from '@/utils/date'
 
 const masters = ref<MasterListItem[]>([])
 const services = ref<ServiceListItem[]>([])
@@ -52,7 +53,7 @@ function toggleMaster(id: number) {
   }
 }
 
-const todayISO = new Date().toISOString().slice(0, 10)
+const todayISO = toLocalISODate(new Date())
 
 function addDate() {
   dates.value.push('')

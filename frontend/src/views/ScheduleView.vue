@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { fetchSchedule, type MasterSchedule, type ScheduleDay } from '@/api/client'
-
-function toISO(d: Date): string {
-  return d.toISOString().slice(0, 10)
-}
+import { toLocalISODate as toISO } from '@/utils/date'
 
 function mondayOf(d: Date): Date {
   const copy = new Date(d)
