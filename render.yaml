@@ -1,0 +1,59 @@
+databases:
+  - name: agregator-db
+    plan: free
+    region: frankfurt
+    databaseName: agregator
+    user: agregator
+
+services:
+  - type: web
+    name: agregator-backend
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./docker/backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: agregator-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: agregator-db
+          property: port
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: agregator-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: agregator-db
+          property: password
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: agregator-db
+          property: database
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SECRET_KEY
+        generateValue: true
+
+  - type: web
+    name: agregator-frontend
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./docker/frontend/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: BACKEND_HOST
+        fromService:
+          name: agregator-backend
+          type: web
+          property: host

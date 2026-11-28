@@ -12,6 +12,6 @@ RUN uv sync --frozen --no-install-project --no-dev
 COPY backend/ .
 RUN uv sync --frozen --no-dev
 
-EXPOSE 8000
+EXPOSE 10000
 
-CMD ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/bin/sh", "-c", "uv run alembic upgrade head && exec uv run uvicorn app.main:app --host 0.0.0.0 --port 10000"]
