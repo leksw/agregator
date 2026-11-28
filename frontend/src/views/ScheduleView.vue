@@ -17,6 +17,12 @@ const schedules = ref<MasterSchedule[]>([])
 const loading = ref(false)
 const error = ref('')
 
+// Bookings can change between visits, so a cached week is only reused for a short while —
+// long enough to make flipping back and forth between weeks feel instant, not so long that
+// a stale booking list lingers.
+const CACHE_TTL_MS = 60_000
+const cache = new Map<string, { data: MasterSchedule[]; cachedAt: number }>()
+
 const weekEnd = computed(() => {
   const d = new Date(weekStart.value)
   d.setDate(d.getDate() + 6)
@@ -70,10 +76,23 @@ function formatBookingTime(iso: string): string {
 }
 
 async function load() {
+  const dateFrom = toISO(weekStart.value)
+  const dateTo = toISO(weekEnd.value)
+  const key = `${dateFrom}_${dateTo}`
+
+  const cached = cache.get(key)
+  if (cached && Date.now() - cached.cachedAt < CACHE_TTL_MS) {
+    schedules.value = cached.data
+    error.value = ''
+    return
+  }
+
   loading.value = true
   error.value = ''
   try {
-    schedules.value = await fetchSchedule(toISO(weekStart.value), toISO(weekEnd.value))
+    const data = await fetchSchedule(dateFrom, dateTo)
+    schedules.value = data
+    cache.set(key, { data, cachedAt: Date.now() })
   } catch {
     error.value = 'Не удалось загрузить расписание'
   } finally {
