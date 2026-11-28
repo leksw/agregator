@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { fetchSchedule, type MasterSchedule, type ScheduleDay } from '@/api/client'
 import { toLocalISODate as toISO } from '@/utils/date'
+import AppSpinner from '@/components/AppSpinner.vue'
 
 function mondayOf(d: Date): Date {
   const copy = new Date(d)
@@ -100,7 +101,7 @@ onMounted(load)
       <button type="button" class="btn btn--ghost btn--small" @click="shiftWeek(7)">След. неделя →</button>
     </div>
 
-    <p v-if="loading">Загрузка...</p>
+    <p v-if="loading" class="loading-row"><AppSpinner /> Загрузка...</p>
     <p v-else-if="error" class="banner banner--error">{{ error }}</p>
     <p v-else-if="rows.length === 0" class="hint">Нет активных мастеров.</p>
 
@@ -200,6 +201,13 @@ h1 {
 
 .hint {
   opacity: 0.6;
+}
+
+.loading-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  opacity: 0.8;
 }
 
 .grid-wrapper {

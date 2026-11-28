@@ -9,9 +9,11 @@ import {
   type ServiceListItem,
 } from '@/api/client'
 import { toLocalISODate } from '@/utils/date'
+import AppSpinner from '@/components/AppSpinner.vue'
 
 const masters = ref<MasterListItem[]>([])
 const services = ref<ServiceListItem[]>([])
+const catalogLoading = ref(false)
 const catalogError = ref('')
 
 const selectedServiceId = ref<number | null>(null)
@@ -34,6 +36,7 @@ const resultReasonText = computed(() => {
 })
 
 async function loadCatalog() {
+  catalogLoading.value = true
   catalogError.value = ''
   try {
     const [masterList, serviceList] = await Promise.all([fetchMasters(), fetchServices()])
@@ -41,6 +44,8 @@ async function loadCatalog() {
     services.value = serviceList
   } catch {
     catalogError.value = 'Не удалось загрузить список мастеров/услуг'
+  } finally {
+    catalogLoading.value = false
   }
 }
 
@@ -103,9 +108,10 @@ onMounted(loadCatalog)
       Подберём наименее загруженного мастера, начиная с самых квалифицированных, и предложим
       свободные слоты для записи.
     </p>
-    <p v-if="catalogError" class="banner banner--error">{{ catalogError }}</p>
+    <p v-if="catalogLoading" class="loading-row"><AppSpinner /> Загрузка...</p>
+    <p v-else-if="catalogError" class="banner banner--error">{{ catalogError }}</p>
 
-    <form class="form" @submit.prevent="submit">
+    <form v-else class="form" @submit.prevent="submit">
       <label class="field">
         <span class="field__label">Услуга</span>
         <select v-model="selectedServiceId">
@@ -140,6 +146,7 @@ onMounted(loadCatalog)
       </fieldset>
 
       <button type="submit" class="btn btn--primary" :disabled="submitting">
+        <AppSpinner v-if="submitting" :size="14" />
         {{ submitting ? 'Подбираем…' : 'Подобрать мастера' }}
       </button>
     </form>
@@ -293,6 +300,9 @@ input[type='date']:focus {
 }
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   border: none;
   border-radius: 8px;
   padding: 0.65rem 1.4rem;
@@ -355,6 +365,13 @@ input[type='date']:focus {
   margin-top: 1.5rem;
   font-size: 0.85rem;
   opacity: 0.6;
+}
+
+.loading-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  opacity: 0.8;
 }
 
 .result {
